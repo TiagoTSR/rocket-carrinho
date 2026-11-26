@@ -7,7 +7,7 @@ pub fn listar() -> Vec<Produto> {
     match produto_repositorio::listar(&conn) {
         Ok(produtos) => produtos,
         Err(err) => {
-            eprintln!("Erro ao listar produtos: {}", err);
+            eprintln!("Erro ao listar produtos: {err}");
             Vec::new()
         }
     }

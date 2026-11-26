@@ -13,7 +13,7 @@ pub struct Pedido {
 }
 
 impl Pedido {
-    pub fn id(&self) -> u32 {
+    pub const fn id(&self) -> u32 {
         self.id
     }
 

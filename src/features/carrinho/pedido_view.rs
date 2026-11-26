@@ -16,7 +16,7 @@ pub struct PedidoView {
 
 impl Default for PedidoView {
     fn default() -> Self {
-        PedidoView {
+        Self {
             id: 0,
             valor_total: 0.0,
             cliente_id: 0, 

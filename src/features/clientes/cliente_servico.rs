@@ -8,24 +8,24 @@ pub fn listar() -> Vec<Cliente> {
 }
 
 pub fn criar(nome: String, telefone: String) -> bool {
-    if Cliente::novo(nome.clone(), telefone.clone()).is_err() {
+    let Ok(cliente) = Cliente::novo(nome, telefone) else {
         return false;
-    }
+    };
     let conn = establish_connection();
-    cliente_repositorio::criar(&conn, &nome, &telefone).is_ok()
+    cliente_repositorio::criar(&conn, cliente.nome(), cliente.telefone()).is_ok()
 }
 
 pub fn alterar(id: u32, nome: String, telefone: String) -> bool {
-    if Cliente::novo(nome.clone(), telefone.clone()).is_err() {
+    let Ok(cliente) = Cliente::novo(nome, telefone) else {
         return false;
-    }
+    };
     let conn = establish_connection();
-    cliente_repositorio::atualizar(&conn, id as u32, &nome, &telefone).is_ok()
+    cliente_repositorio::atualizar(&conn, id, cliente.nome(), cliente.telefone()).is_ok()
 }
 
 pub fn excluir_por_id(id: u32) -> bool {
     let conn = establish_connection();
-    cliente_repositorio::excluir(&conn, id as u32).is_ok()
+    cliente_repositorio::excluir(&conn, id).is_ok()
 }
 
 pub fn buscar_por_id(id: u32) -> Cliente {

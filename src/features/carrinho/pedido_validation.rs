@@ -1,6 +1,6 @@
 use crate::features::regra_de_negocio_error::RegraDeNegocioError;
 
-pub fn validar_cliente_id(cliente_id: u32) -> Result<u32, RegraDeNegocioError> {
+pub const fn validar_cliente_id(cliente_id: u32) -> Result<u32, RegraDeNegocioError> {
     if cliente_id == 0 {
         return Err(RegraDeNegocioError::ClienteIdInvalido);
     }

@@ -31,7 +31,7 @@ mod tests {
 
     #[test]
     fn rejeita_nome_vazio_ou_com_espacos() {
-        assert_eq!(validar_nome("".into()), Err(RegraDeNegocioError::NomeVazio));
+        assert_eq!(validar_nome(String::new()), Err(RegraDeNegocioError::NomeVazio));
         assert_eq!(validar_nome("   ".into()), Err(RegraDeNegocioError::NomeVazio));
     }
 

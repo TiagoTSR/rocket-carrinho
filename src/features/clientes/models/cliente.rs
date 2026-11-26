@@ -11,7 +11,7 @@ pub struct Cliente {
 
 impl Default for Cliente {
     fn default() -> Self {
-        Cliente {
+        Self {
             id: 0, // Use valores padrão sensíveis para a estrutura
             nome: "Cliente não identificado".to_string(),
             telefone: String::new(),
@@ -21,6 +21,14 @@ impl Default for Cliente {
 }
 
 impl Cliente {
+    pub const fn nome(&self) -> &str {
+        self.nome.as_str()
+    }
+
+    pub const fn telefone(&self) -> &str {
+        self.telefone.as_str()
+    }
+
     pub fn novo(nome: String, telefone: String) -> Result<Self, RegraDeNegocioError> {
         let nome = cliente_validation::validar_nome(nome)?;
         let telefone = cliente_validation::validar_telefone(telefone)?;
