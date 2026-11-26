@@ -1,5 +1,5 @@
 use serde::Serialize;
-use crate::features::catalogo::produto_validation::ProdutoValidation;
+use crate::features::catalogo::produto_validation;
 use crate::features::regra_de_negocio_error::RegraDeNegocioError;
 
 #[derive(Serialize)]
@@ -22,8 +22,8 @@ impl Produto {
         imagem: String,
         preco: f64,
     ) -> Result<Self, RegraDeNegocioError> {
-        let nome = ProdutoValidation::validar_nome(nome)?;
-        let preco = ProdutoValidation::validar_preco(preco)?;
+        let nome = produto_validation::validar_nome(nome)?;
+        let preco = produto_validation::validar_preco(preco)?;
         Ok(Self { id: 0, nome, descricao, imagem, preco })
     }
 

@@ -1,5 +1,5 @@
 use serde::Serialize;
-use crate::features::clientes::cliente_validation::ClienteValidation;
+use crate::features::clientes::cliente_validation;
 use crate::features::regra_de_negocio_error::RegraDeNegocioError;
 
 #[derive(Serialize)]
@@ -22,14 +22,14 @@ impl Default for Cliente {
 
 impl Cliente {
     pub fn novo(nome: String, telefone: String) -> Result<Self, RegraDeNegocioError> {
-        let nome = ClienteValidation::validar_nome(nome)?;
-        let telefone = ClienteValidation::validar_telefone(telefone)?;
+        let nome = cliente_validation::validar_nome(nome)?;
+        let telefone = cliente_validation::validar_telefone(telefone)?;
         Ok(Self { id: 0, nome, telefone })
     }
 
     pub fn com_id(id: u32, nome: String, telefone: String) -> Result<Self, RegraDeNegocioError> {
-        let nome = ClienteValidation::validar_nome(nome)?;
-        let telefone = ClienteValidation::validar_telefone(telefone)?;
+        let nome = cliente_validation::validar_nome(nome)?;
+        let telefone = cliente_validation::validar_telefone(telefone)?;
         Ok(Self { id, nome, telefone })
     }
 }

@@ -1,6 +1,6 @@
 use serde::Serialize;
 use chrono::{NaiveDateTime};
-use crate::features::carrinho::pedido_validation::PedidoValidation;
+use crate::features::carrinho::pedido_validation;
 use crate::features::regra_de_negocio_error::RegraDeNegocioError;
 
 #[derive(Serialize)]
@@ -23,8 +23,8 @@ impl Pedido {
         data: NaiveDateTime,
         pago: bool,
     ) -> Result<Self, RegraDeNegocioError> {
-        let cliente_id = PedidoValidation::validar_cliente_id(cliente_id)?;
-        let valor_total = PedidoValidation::validar_valor_total(valor_total)?;
+        let cliente_id = pedido_validation::validar_cliente_id(cliente_id)?;
+        let valor_total = pedido_validation::validar_valor_total(valor_total)?;
         Ok(Self { id: 0, cliente_id, valor_total, data, pago })
     }
 
