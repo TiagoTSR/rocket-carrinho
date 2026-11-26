@@ -6,3 +6,4 @@ pub mod pedido_repositorio;
 pub mod pedido_servico;
 pub mod carrinho_controller;
 pub mod pedido_validation;
+pub mod pedido_error;

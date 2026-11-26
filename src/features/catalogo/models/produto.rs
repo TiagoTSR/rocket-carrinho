@@ -1,6 +1,6 @@
 use serde::Serialize;
 use crate::features::catalogo::produto_validation;
-use crate::features::regra_de_negocio_error::RegraDeNegocioError;
+use crate::features::catalogo::produto_error::ProdutoError;
 
 #[derive(Serialize)]
 pub struct Produto {
@@ -21,7 +21,7 @@ impl Produto {
         descricao: String,
         imagem: String,
         preco: f64,
-    ) -> Result<Self, RegraDeNegocioError> {
+    ) -> Result<Self, ProdutoError> {
         let nome = produto_validation::validar_nome(nome)?;
         let preco = produto_validation::validar_preco(preco)?;
         Ok(Self { id: 0, nome, descricao, imagem, preco })
@@ -33,7 +33,7 @@ impl Produto {
         descricao: String,
         imagem: String,
         preco: f64,
-    ) -> Result<Self, RegraDeNegocioError> {
+    ) -> Result<Self, ProdutoError> {
         let mut produto = Self::novo(nome, descricao, imagem, preco)?;
         produto.id = id;
         Ok(produto)

@@ -32,17 +32,23 @@ pub fn buscar_por_id(conn: &Connection, id: u32) -> Result<Cliente> {
 }
 
 pub fn atualizar(conn: &Connection, id_cliente: u32, novo_nome: &str, novo_telefone: &str) -> Result<()> {
-    conn.execute(
+    let linhas_alteradas = conn.execute(
         "UPDATE clientes SET nome = ?1, telefone = ?2 WHERE id = ?3",
         params![novo_nome, novo_telefone, id_cliente],
     )?;
+    if linhas_alteradas == 0 {
+        return Err(rusqlite::Error::QueryReturnedNoRows);
+    }
     Ok(())
 }
 
 pub fn excluir(conn: &Connection, id_cliente: u32) -> Result<()> {
-    conn.execute(
+    let linhas_excluidas = conn.execute(
         "DELETE FROM clientes WHERE id = ?1",
         params![id_cliente],
     )?;
+    if linhas_excluidas == 0 {
+        return Err(rusqlite::Error::QueryReturnedNoRows);
+    }
     Ok(())
 }

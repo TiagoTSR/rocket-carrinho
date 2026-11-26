@@ -1,6 +1,6 @@
 use serde::Serialize;
 use crate::features::clientes::cliente_validation;
-use crate::features::regra_de_negocio_error::RegraDeNegocioError;
+use crate::features::clientes::cliente_error::ClienteError;
 
 #[derive(Serialize)]
 pub struct Cliente {
@@ -29,13 +29,13 @@ impl Cliente {
         self.telefone.as_str()
     }
 
-    pub fn novo(nome: String, telefone: String) -> Result<Self, RegraDeNegocioError> {
+    pub fn novo(nome: String, telefone: String) -> Result<Self, ClienteError> {
         let nome = cliente_validation::validar_nome(nome)?;
         let telefone = cliente_validation::validar_telefone(telefone)?;
         Ok(Self { id: 0, nome, telefone })
     }
 
-    pub fn com_id(id: u32, nome: String, telefone: String) -> Result<Self, RegraDeNegocioError> {
+    pub fn com_id(id: u32, nome: String, telefone: String) -> Result<Self, ClienteError> {
         let nome = cliente_validation::validar_nome(nome)?;
         let telefone = cliente_validation::validar_telefone(telefone)?;
         Ok(Self { id, nome, telefone })

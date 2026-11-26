@@ -53,6 +53,9 @@ pub fn ativo_completo(conn: &Connection, cliente_id: u32) -> Result<Option<Pedid
     while let Some(row) = rows.next()? {
         let pedido_id: u32 = row.get("pedido_id")?;
         let produto_id: u32 = row.get("produto_id")?;
+        let pedido_valor_total: f64 = row.get("pedido_valor_total")?;
+        let pedido_data = row.get("pedido_data")?;
+        let pedido_pago = row.get("pedido_pago")?;
         let cliente = Cliente::com_id(
             cliente_id,
             row.get("cliente_nome")?,
@@ -64,21 +67,27 @@ pub fn ativo_completo(conn: &Connection, cliente_id: u32) -> Result<Option<Pedid
 
         let pedido_view = produtos_por_pedido.entry(pedido_id).or_insert_with(|| PedidoView {
             id: pedido_id,
-            valor_total: row.get("pedido_valor_total").unwrap_or(0.0),
+            valor_total: pedido_valor_total,
             cliente_id,
-            data: row.get("pedido_data").unwrap(),
-            pago: row.get("pedido_pago").unwrap(),
+            data: pedido_data,
+            pago: pedido_pago,
             cliente,
             produtos: Vec::new(),
         });
 
+        let produto_nome = row.get("produto_nome")?;
+        let produto_descricao = row.get("produto_descricao")?;
+        let produto_imagem = row.get("produto_imagem")?;
+        let produto_preco = row.get("produto_preco")?;
+        let produto_quantidade = row.get("produto_quantidade")?;
+
         pedido_view.produtos.push(ProdutoView {
             id: produto_id,
-            nome: row.get("produto_nome").unwrap(),
-            descricao: row.get("produto_descricao").unwrap(),
-            imagem: row.get("produto_imagem").unwrap(),
-            preco: row.get("produto_preco").unwrap(),
-            quantidade: row.get("produto_quantidade").unwrap(),
+            nome: produto_nome,
+            descricao: produto_descricao,
+            imagem: produto_imagem,
+            preco: produto_preco,
+            quantidade: produto_quantidade,
         });
     }
 

@@ -1,7 +1,7 @@
 use serde::Serialize;
 use chrono::{NaiveDateTime};
 use crate::features::carrinho::pedido_validation;
-use crate::features::regra_de_negocio_error::RegraDeNegocioError;
+use crate::features::carrinho::pedido_error::PedidoError;
 
 #[derive(Serialize)]
 pub struct Pedido {
@@ -22,7 +22,7 @@ impl Pedido {
         valor_total: f64,
         data: NaiveDateTime,
         pago: bool,
-    ) -> Result<Self, RegraDeNegocioError> {
+    ) -> Result<Self, PedidoError> {
         let cliente_id = pedido_validation::validar_cliente_id(cliente_id)?;
         let valor_total = pedido_validation::validar_valor_total(valor_total)?;
         Ok(Self { id: 0, cliente_id, valor_total, data, pago })
@@ -34,7 +34,7 @@ impl Pedido {
         valor_total: f64,
         data: NaiveDateTime,
         pago: bool,
-    ) -> Result<Self, RegraDeNegocioError> {
+    ) -> Result<Self, PedidoError> {
         let mut pedido = Self::novo(cliente_id, valor_total, data, pago)?;
         pedido.id = id;
         Ok(pedido)

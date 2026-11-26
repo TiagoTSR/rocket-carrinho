@@ -11,7 +11,8 @@ Aplicação de carrinho de compras feita em Rust com Rocket, templates Tera e SQ
 | Módulos Rust | Declarações concentradas em módulos de camada e arquivos `mod.rs`. | Declarações migradas para arquivos nomeados, como `features.rs`, `clientes.rs` e `models.rs`, reduzindo o uso de `mod.rs`. |
 | Controllers | `compras_controller` atendia tanto o catálogo quanto as operações do carrinho. | Controllers separados por feature: `catalogo_controller` e `carrinho_controller`. O `main.rs` agrega as rotas de compras e registra também as rotas de clientes e home. |
 | Banco de dados | Conexão em `config/cnn.rs`. | Conexão em `infrastructure/database.rs`, com caminho configurado por `DATABASE_PATH`. O `rusqlite` usa SQLite bundled, evitando depender de uma instalação externa de `sqlite3.lib` no Windows. |
-| Regras de negócio | Não havia validações de domínio equivalentes às atuais. | Entidades usam construtores validados e erros de negócio compartilhados. Cliente exige nome de até 100 caracteres e telefone apenas com dígitos; produto exige nome e preço finito não negativo; pedido exige cliente válido e total finito não negativo. |
+| Regras de negócio | Não havia validações de domínio equivalentes às atuais. | Entidades usam construtores validados e erros próprios (`ClienteError`, `ProdutoError` e `PedidoError`). Cliente exige nome de até 100 caracteres e telefone apenas com dígitos; produto exige nome e preço finito não negativo; pedido exige cliente válido e total finito não negativo. |
+| Tratamento de erros | Erros eram convertidos em valores booleanos ou tratados localmente. | Serviços propagam `Result`; `AppError` centraliza erros de domínio, configuração e banco, mapeia-os para status HTTP e renderiza uma página de erro. Catchers globais cobrem 404, 422 e 500. |
 | Formulário de cliente | Telefone era inserido sem máscara. | Cadastro e edição formatam o telefone enquanto o usuário digita e enviam apenas os dígitos ao servidor. O browser também valida nome e formato do telefone. |
 | Testes | A cópia original não continha os testes unitários atuais das validações. | Há testes para limites de nome, telefone, preço, total do pedido e identificador de cliente. |
 | Modelo de item do pedido | Havia um modelo `PedidoProduto` sem uso no código. | O modelo sem uso foi removido; o repositório continua cuidando da tabela de associação `pedido_produtos`. |
@@ -68,7 +69,7 @@ db/         # banco SQLite e scripts SQL
 - **Produto:** nome obrigatório, até 255 caracteres; preço deve ser finito e não negativo. Preço zero é aceito.
 - **Pedido:** `cliente_id` não pode ser zero; total deve ser finito e não negativo.
 
-As regras são implementadas em módulos de validação por feature. Os erros são representados por `RegraDeNegocioError`.
+As regras são implementadas em módulos de validação por feature, com tipos de erro específicos por entidade. Erros de domínio e infraestrutura são convertidos em `AppError` na borda HTTP.
 
 ## Como executar
 

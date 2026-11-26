@@ -1,15 +1,15 @@
-use crate::features::regra_de_negocio_error::RegraDeNegocioError;
+use crate::features::clientes::cliente_error::ClienteError;
 
 pub const MAX_NOME_LENGTH: usize = 100;
 
-pub fn validar_nome(nome: String) -> Result<String, RegraDeNegocioError> {
+pub fn validar_nome(nome: String) -> Result<String, ClienteError> {
     if nome.trim().is_empty() {
-        return Err(RegraDeNegocioError::NomeVazio);
+        return Err(ClienteError::NomeVazio);
     }
 
     let tamanho = nome.chars().count();
     if tamanho > MAX_NOME_LENGTH {
-        return Err(RegraDeNegocioError::NomeMuitoLongo {
+        return Err(ClienteError::NomeMuitoLongo {
             limite: MAX_NOME_LENGTH,
         });
     }
@@ -17,9 +17,9 @@ pub fn validar_nome(nome: String) -> Result<String, RegraDeNegocioError> {
     Ok(nome)
 }
 
-pub fn validar_telefone(telefone: String) -> Result<String, RegraDeNegocioError> {
+pub fn validar_telefone(telefone: String) -> Result<String, ClienteError> {
     if telefone.is_empty() || !telefone.chars().all(|caractere| caractere.is_ascii_digit()) {
-        return Err(RegraDeNegocioError::TelefoneInvalido);
+        return Err(ClienteError::TelefoneInvalido);
     }
 
     Ok(telefone)
@@ -31,8 +31,8 @@ mod tests {
 
     #[test]
     fn rejeita_nome_vazio_ou_com_espacos() {
-        assert_eq!(validar_nome(String::new()), Err(RegraDeNegocioError::NomeVazio));
-        assert_eq!(validar_nome("   ".into()), Err(RegraDeNegocioError::NomeVazio));
+        assert_eq!(validar_nome(String::new()), Err(ClienteError::NomeVazio));
+        assert_eq!(validar_nome("   ".into()), Err(ClienteError::NomeVazio));
     }
 
     #[test]
@@ -46,7 +46,7 @@ mod tests {
         let nome = "a".repeat(MAX_NOME_LENGTH + 1);
         assert_eq!(
             validar_nome(nome),
-            Err(RegraDeNegocioError::NomeMuitoLongo {
+            Err(ClienteError::NomeMuitoLongo {
                 limite: MAX_NOME_LENGTH,
             })
         );
@@ -62,7 +62,7 @@ mod tests {
         for telefone in ["", "11 98765-4321", "+5511987654321", "abc123"] {
             assert_eq!(
                 validar_telefone(telefone.into()),
-                Err(RegraDeNegocioError::TelefoneInvalido)
+                Err(ClienteError::TelefoneInvalido)
             );
         }
     }

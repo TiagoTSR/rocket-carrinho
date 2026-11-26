@@ -72,6 +72,8 @@ pub fn remove_quantidade_por_id(conn: &Connection, pedido_id: u32, produto_id: u
             "UPDATE pedidos SET valor_total = ?1 WHERE id = ?2",
             params![total, pedido_id],
         )?;
+    } else {
+        return Err(rusqlite::Error::QueryReturnedNoRows);
     }
 
     Ok(())

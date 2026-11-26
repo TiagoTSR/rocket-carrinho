@@ -3,6 +3,7 @@ extern crate rocket;
 
 mod features;
 mod infrastructure;
+mod errors;
 
 mod controllers {
     pub use crate::features::clientes::clientes_controller;
@@ -37,5 +38,10 @@ fn rocket() -> _ {
         clientes_controller::excluir,
     ])
     .mount("/static", FileServer::from(relative!("static")))
+    .register("/", catchers![
+        errors::not_found,
+        errors::unprocessable_entity,
+        errors::internal_server_error,
+    ])
     .attach(Template::fairing())
 }
