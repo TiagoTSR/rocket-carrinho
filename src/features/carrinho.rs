@@ -3,3 +3,4 @@ pub mod pedido_view;
 pub mod produto_view;
 pub mod pedido_produto_repositorio;
 pub mod pedido_repositorio;
+pub mod pedido_servico;
