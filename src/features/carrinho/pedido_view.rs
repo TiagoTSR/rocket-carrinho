@@ -1,7 +1,7 @@
 use serde::Serialize;
 use crate::features::clientes::models::cliente::Cliente;
 use crate::features::carrinho::produto_view::ProdutoView;
-use chrono::{NaiveDateTime};
+use chrono::{DateTime, NaiveDateTime, Utc};
 
 #[derive(Serialize)]
 pub struct PedidoView {
@@ -20,7 +20,7 @@ impl Default for PedidoView {
             id: 0,
             valor_total: 0.0,
             cliente_id: 0, 
-            data: NaiveDateTime::from_timestamp_opt(0, 0).unwrap(),
+            data: DateTime::<Utc>::from_timestamp(0, 0).unwrap().naive_utc(),
             pago: false,
             cliente: Cliente::default(),
             produtos: Vec::new(),
