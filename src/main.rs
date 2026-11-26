@@ -1,6 +1,8 @@
 #[macro_use]
 extern crate rocket;
 
+mod features;
+mod infrastructure;
 use rocket::{get, launch};
 use rocket_dyn_templates::{context, Template};
 
