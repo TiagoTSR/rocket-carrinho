@@ -8,14 +8,15 @@
   <!-- https://chat.openai.com/share/228c901f-71c6-43aa-8367-fc202bdf6262 = Como gerei o html -->
   <div class="container mt-5">
     <h1>Novo Cliente</h1>
-    <form action="/clientes/criar" method="post">
+    <form action="/clientes/criar" method="post" data-cliente-form>
       <div class="form-group">
         <label for="nome">Nome:</label>
-        <input type="text" class="form-control" id="nome" name="nome" placeholder="Digite o nome do cliente" required>
+        <input type="text" class="form-control" id="nome" name="nome" placeholder="Digite o nome do cliente" maxlength="100" pattern=".*\S.*" title="Informe um nome com até 100 caracteres." required>
       </div>
       <div class="form-group">
-        <label for="telefone">Telefone:</label>
-        <input type="text" class="form-control" id="telefone" name="telefone" placeholder="Digite o Telefone do cliente" required>
+        <label for="telefone_formatado">Telefone:</label>
+        <input type="tel" class="form-control" id="telefone_formatado" name="telefone_formatado" placeholder="(11) 98765-4321" inputmode="numeric" autocomplete="tel" maxlength="15" pattern="\([0-9]{2}\) [0-9]{4,5}-[0-9]{4}" title="Informe um telefone com DDD: (11) 98765-4321." data-telefone-formatado required>
+        <input type="hidden" id="telefone" name="telefone" data-telefone-digitos>
       </div>
       {% if erro != "" %}
         <div class="alert alert-danger" role="alert">
@@ -25,4 +26,5 @@
       <button type="submit" class="btn btn-primary">Salvar</button>
     </form>
   </div>
+  <script src="/static/js/cliente-form.js" defer></script>
 {% endblock content %}
