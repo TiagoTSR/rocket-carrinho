@@ -1,6 +1,7 @@
 use crate::features::carrinho::pedido_view::PedidoView;
 use crate::features::carrinho::{pedido_produto_repositorio, pedido_repositorio};
 use crate::features::catalogo::produto_repositorio;
+use crate::features::carrinho::models::pedido::Pedido;
 use crate::infrastructure::database::establish_connection;
 
 pub fn adicionar(cliente_id: u32, produto_id: u32) -> bool {
@@ -9,6 +10,16 @@ pub fn adicionar(cliente_id: u32, produto_id: u32) -> bool {
     let pedido = match pedido_repositorio::ativo(&conn, cliente_id) {
         Ok(Some(pedido)) => pedido,
         Ok(None) => {
+            if Pedido::novo(
+                cliente_id,
+                0.0,
+                chrono::Local::now().naive_local(),
+                false,
+            )
+            .is_err()
+            {
+                return false;
+            }
             if let Err(err) = pedido_repositorio::criar(&conn, cliente_id, 0.0, chrono::Local::now().naive_local(), false) {
                 eprintln!("Erro ao criar pedido: {}", err);
                 return false;
@@ -29,7 +40,7 @@ pub fn adicionar(cliente_id: u32, produto_id: u32) -> bool {
         }
     };
 
-    if let Err(err) = pedido_produto_repositorio::cria_se_nao_existir_ou_atualiza_quantidade(&conn, pedido.id, produto.id) {
+    if let Err(err) = pedido_produto_repositorio::cria_se_nao_existir_ou_atualiza_quantidade(&conn, pedido.id(), produto.id()) {
         eprintln!("Erro ao adicionar produto ao pedido: {}", err);
         return false;
     }

@@ -1,4 +1,4 @@
-use rusqlite::{params, Connection, Result};
+use rusqlite::{params, Connection, Result, types::Type};
 use crate::features::clientes::models::cliente::Cliente;
 
 
@@ -13,11 +13,8 @@ pub fn criar(conn: &Connection, nome_str: &str, telefone_str: &str) -> Result<()
 pub fn listar(conn: &Connection) -> Result<Vec<Cliente>> {
     let mut stmt = conn.prepare("SELECT id, nome, telefone FROM clientes")?;
     let clientes_iter = stmt.query_map(params![], |row| {
-        Ok(Cliente {
-            id: row.get(0)?,
-            nome: row.get(1)?,
-            telefone: row.get(2)?,
-        })
+        Cliente::com_id(row.get(0)?, row.get(1)?, row.get(2)?)
+            .map_err(|error| rusqlite::Error::FromSqlConversionFailure(1, Type::Text, Box::new(error)))
     })?;
 
     clientes_iter.collect()
@@ -28,11 +25,8 @@ pub fn buscar_por_id(conn: &Connection, id: u32) -> Result<Cliente> {
         "SELECT id, nome, telefone FROM clientes WHERE id = ?1",
         params![id],
         |row| {
-            Ok(Cliente {
-                id: row.get(0)?,
-                nome: row.get(1)?,
-                telefone: row.get(2)?,
-            })
+            Cliente::com_id(row.get(0)?, row.get(1)?, row.get(2)?)
+                .map_err(|error| rusqlite::Error::FromSqlConversionFailure(1, Type::Text, Box::new(error)))
         },
     )
 }

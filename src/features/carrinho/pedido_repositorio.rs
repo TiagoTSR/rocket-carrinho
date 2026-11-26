@@ -1,4 +1,4 @@
-use rusqlite::{params, Connection, Result};
+use rusqlite::{params, Connection, Result, types::Type};
 use chrono::NaiveDateTime;
 use crate::features::carrinho::{pedido_view::PedidoView, produto_view::ProdutoView};
 use crate::features::clientes::models::cliente::Cliente;
@@ -22,13 +22,8 @@ pub fn ativo(conn: &Connection, cliente_id: u32) -> Result<Option<Pedido>> {
 
  
     let mut pedido_iter = stmt.query_map(params![cliente_id], |row| {
-        Ok(Pedido {
-            id: row.get(0)?,
-            cliente_id: row.get(1)?,
-            valor_total: row.get(2)?,
-            data: row.get(3)?,
-            pago: row.get(4)?,
-        })
+        Pedido::com_id(row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?, row.get(4)?)
+            .map_err(|error| rusqlite::Error::FromSqlConversionFailure(2, Type::Real, Box::new(error)))
     })?;
 
 
@@ -58,6 +53,14 @@ pub fn ativo_completo(conn: &Connection, cliente_id: u32) -> Result<Option<Pedid
     while let Some(row) = rows.next()? {
         let pedido_id: u32 = row.get("pedido_id")?;
         let produto_id: u32 = row.get("produto_id")?;
+        let cliente = Cliente::com_id(
+            cliente_id,
+            row.get("cliente_nome")?,
+            row.get("cliente_telefone")?,
+        )
+        .map_err(|error| {
+            rusqlite::Error::FromSqlConversionFailure(5, Type::Text, Box::new(error))
+        })?;
 
         let pedido_view = produtos_por_pedido.entry(pedido_id).or_insert_with(|| PedidoView {
             id: pedido_id,
@@ -65,11 +68,7 @@ pub fn ativo_completo(conn: &Connection, cliente_id: u32) -> Result<Option<Pedid
             cliente_id,
             data: row.get("pedido_data").unwrap(),
             pago: row.get("pedido_pago").unwrap(),
-            cliente: Cliente {
-                id: cliente_id,
-                nome: row.get("cliente_nome").unwrap(),
-                telefone: row.get("cliente_telefone").unwrap(),
-            },
+            cliente,
             produtos: Vec::new(),
         });
 
